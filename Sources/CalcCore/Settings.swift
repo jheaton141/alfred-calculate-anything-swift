@@ -38,7 +38,10 @@ public struct Settings: Equatable {
 
     /// A decimal written with "." or ",", e.g. "21.5" or "21,5"; nil otherwise.
     static func parseNumber(_ text: String) -> Double? {
-        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+        let t = text.trimmingCharacters(in: .whitespaces)
+        let parts = t.split(separator: ",", omittingEmptySubsequences: false)
+        if parts.count > 2 || (parts.count == 2 && (t.contains(".") || parts[1].count == 3)) { return Double(t) }
+        return Double(t.replacingOccurrences(of: ",", with: "."))
     }
 
     /// A finite rate above -100, written like "20", " 20 " or "20%"; anything else is nil.

@@ -251,4 +251,9 @@ final class ReviewFixTests: XCTestCase {
         let implicit = await titles("days until \(today.d) \(["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][today.m - 1])")
         XCTAssertNotEqual(implicit.first, "365 days", "\(implicit)")
     }
+
+    func testSettingsRejectsThousandsCommas() {
+        XCTAssertEqual(Settings(environment: ["vat_percentage": "1,000"]).vatPercentage, 16)
+        XCTAssertEqual(Settings(environment: ["vat_percentage": "7,5"]).vatPercentage, 7.5)
+    }
 }
