@@ -38,12 +38,24 @@ enum ToolSupport {
 
     /// Full-match regex (case-insensitive); returns the capture groups, or nil when it does not match.
     static func match(_ pattern: String, in text: String) -> [String]? {
-        guard let re = try? NSRegularExpression(pattern: "^" + pattern + "$", options: [.caseInsensitive]) else { return nil }
+        guard let re = compiled(pattern) else { return nil }
         let ns = text as NSString
         guard let m = re.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
         return (1..<max(m.numberOfRanges, 1)).map { i in
             m.range(at: i).location == NSNotFound ? "" : ns.substring(with: m.range(at: i))
         }
+    }
+
+    private static let cacheLock = NSLock()
+    private static var regexCache: [String: NSRegularExpression] = [:]
+
+    /// Anchored case-insensitive regex, compiled once per pattern.
+    private static func compiled(_ pattern: String) -> NSRegularExpression? {
+        cacheLock.lock(); defer { cacheLock.unlock() }
+        if let re = regexCache[pattern] { return re }
+        guard let re = try? NSRegularExpression(pattern: "^" + pattern + "$", options: [.caseInsensitive]) else { return nil }
+        regexCache[pattern] = re
+        return re
     }
 
     /// Digits shown for a non-zero value that would otherwise round to 0.

@@ -16,7 +16,7 @@ public struct Strings {
         let wanted = code.lowercased().replacingOccurrences(of: "-", with: "_")
         let key = LanguagePacks.json.keys.first { $0.lowercased() == wanted }
             ?? LanguagePacks.json.keys.sorted().first { $0.lowercased().hasPrefix(wanted + "_") && !wanted.isEmpty }
-        guard let key, let json = LanguagePacks.json[key] else { return .en }
+        guard let key, key != "en_EN", let json = LanguagePacks.json[key] else { return .en }
         return Strings(decode(LanguagePacks.en).merging(decode(json)) { _, new in new })
     }
 

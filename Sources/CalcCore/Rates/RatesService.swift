@@ -17,8 +17,9 @@ public final class RatesService: RatesProviding {
         let cached = readCache("rates-fiat.json")
         if let c = cached, isFresh(c, ttl: settings.fiatCacheHours * 3600) { return c }
 
-        let fx = await frankfurter()
-        let broad = await fawaz()
+        async let fxResult = frankfurter()
+        async let broadResult = fawaz()
+        let (fx, broad) = await (fxResult, broadResult)
         guard fx != nil || broad != nil else { return try staleOrThrow(cached, "fiat") }
 
         var rates = fx ?? [:]

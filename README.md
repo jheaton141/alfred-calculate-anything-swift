@@ -72,6 +72,7 @@ Open the workflow's configuration panel in Alfred. The same names work as enviro
 | `decimals` | `2` | Decimal places, 0 to 12. Rounding is half away from zero. |
 | `base_currency` | `USD` | Target for a bare amount such as `120 euros`. |
 | `currency_cache_hours` | `6` | How long fiat rates are reused before a refresh. |
+| `crypto_cache_minutes` | `5` | Environment variable only; how long crypto rates are reused. |
 | `base_pixels` | `16` | Pixels per em/rem. |
 | `vat_percentage` | `16` | Default VAT rate. |
 | `timezone` | none | Zone for time answers, for example `Europe/Stockholm`. An unknown value adds a warning row to time answers and the system zone is used. |

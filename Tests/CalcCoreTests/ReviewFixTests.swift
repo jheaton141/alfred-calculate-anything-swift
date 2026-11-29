@@ -185,4 +185,34 @@ final class ReviewFixTests: XCTestCase {
         XCTAssertFalse(raw.contains("e"), raw)
         XCTAssertGreaterThanOrEqual(raw.count, 14, raw)
     }
+
+    func testSettingsValidatesAndAcceptsCommaDecimals() {
+        let bad = Settings(environment: ["currency_cache_hours": "inf"])
+        XCTAssertEqual(bad.fiatCacheHours, 6)
+        let negative = Settings(environment: ["currency_cache_hours": "-3"])
+        XCTAssertEqual(negative.fiatCacheHours, 6)
+        let comma = Settings(environment: ["vat_percentage": "21,5", "currency_cache_hours": "1,5",
+                                           "crypto_cache_minutes": "2"])
+        XCTAssertEqual(comma.vatPercentage, 21.5)
+        XCTAssertEqual(comma.fiatCacheHours, 1.5)
+        XCTAssertEqual(comma.cryptoCacheMinutes, 2)
+    }
+
+    func testPlistOptionalArgumentsAndMinusGuard() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let text = try String(contentsOf: root.appendingPathComponent("info.plist"), encoding: .utf8)
+        for word in ["vat", "time"] {
+            let key = try XCTUnwrap(text.range(of: "<string>\(word)</string>"))
+            let head = String(text[..<key.lowerBound])
+            let type = try XCTUnwrap(head.range(of: "<key>argumenttype</key>", options: .backwards))
+            XCTAssertTrue(head[type.upperBound...].contains("<integer>1</integer>"), word)
+        }
+        XCTAssertTrue(text.contains("case \"$1\" in [0-9.(a-zA-Z]*) ./calc \"-$1\""))
+    }
+
+    func testMinusFunctionQueriesEvaluate() async {
+        let result = await titles("-sqrt(16)")
+        XCTAssertEqual(result.first, "-4")
+    }
 }

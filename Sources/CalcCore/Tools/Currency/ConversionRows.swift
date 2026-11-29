@@ -75,10 +75,12 @@ enum ConversionRows {
         return v == key ? fallback : v
     }
 
-    private static func dateString(_ d: Date) -> String {
+    private static let dateFormatter: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withFullDate]
         f.timeZone = TimeZone(identifier: "UTC")
-        return f.string(from: d)
-    }
+        return f
+    }()
+
+    private static func dateString(_ d: Date) -> String { dateFormatter.string(from: d) }
 }

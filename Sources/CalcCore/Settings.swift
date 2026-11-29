@@ -26,8 +26,9 @@ public struct Settings: Equatable {
         if let v = env["decimals"].flatMap(Int.init) { decimals = min(max(v, 0), 12) }
         if let v = env["decimal_separator"], v == "," { decimalSeparator = ","; thousandsSeparator = "." }
         if let v = env["base_currency"], !v.isEmpty { baseCurrency = v.uppercased() }
-        if let v = env["currency_cache_hours"].flatMap(Double.init) { fiatCacheHours = v }
-        if let v = (env["base_pixels"] ?? env["pixels_base"]).flatMap(Double.init), v.isFinite, (1e-6...1e6).contains(v) { basePixels = v }
+        if let v = env["currency_cache_hours"].flatMap(Self.parseNumber), v.isFinite, v >= 0 { fiatCacheHours = v }
+        if let v = env["crypto_cache_minutes"].flatMap(Self.parseNumber), v.isFinite, v >= 0 { cryptoCacheMinutes = v }
+        if let v = (env["base_pixels"] ?? env["pixels_base"]).flatMap(Self.parseNumber), v.isFinite, (1e-6...1e6).contains(v) { basePixels = v }
         if let v = (env["vat_percentage"] ?? env["vat_value"]).flatMap(Self.parseVatPercentage) { vatPercentage = v }
         if let v = env["number_grouping"]?.lowercased(), let g = NumberGrouping(rawValue: v) { numberGrouping = g }
         if let v = env["language"], !v.isEmpty { language = v }
@@ -35,11 +36,16 @@ public struct Settings: Equatable {
         if let v = env["time_format"], !v.isEmpty { timeFormat = v }
     }
 
+    /// A decimal written with "." or ",", e.g. "21.5" or "21,5"; nil otherwise.
+    static func parseNumber(_ text: String) -> Double? {
+        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+
     /// A finite rate above -100, written like "20", " 20 " or "20%"; anything else is nil.
     static func parseVatPercentage(_ text: String) -> Double? {
         var t = text.trimmingCharacters(in: .whitespaces)
         if t.hasSuffix("%") { t.removeLast(); t = t.trimmingCharacters(in: .whitespaces) }
-        guard let v = Double(t), v.isFinite, v > -100 else { return nil }
+        guard let v = parseNumber(t), v.isFinite, v > -100 else { return nil }
         return v
     }
 }

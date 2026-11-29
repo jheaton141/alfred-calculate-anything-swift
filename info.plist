@@ -1461,7 +1461,7 @@
 				<key>runningsubtext</key>
 				<string></string>
 				<key>script</key>
-				<string>case "$1" in [0-9]*) ./calc "-$1" ;; *) echo '{"items":[]}' ;; esac</string>
+				<string>case "$1" in [0-9.(a-zA-Z]*) ./calc "-$1" ;; *) echo '{"items":[]}' ;; esac</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
@@ -1494,7 +1494,7 @@
 				<key>argumenttrimmode</key>
 				<integer>0</integer>
 				<key>argumenttype</key>
-				<integer>0</integer>
+				<integer>1</integer>
 				<key>escaping</key>
 				<integer>0</integer>
 				<key>keyword</key>
@@ -1543,7 +1543,7 @@
 				<key>argumenttrimmode</key>
 				<integer>0</integer>
 				<key>argumenttype</key>
-				<integer>0</integer>
+				<integer>1</integer>
 				<key>escaping</key>
 				<integer>0</integer>
 				<key>keyword</key>
