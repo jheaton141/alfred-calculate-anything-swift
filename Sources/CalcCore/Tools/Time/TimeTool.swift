@@ -250,7 +250,7 @@ public struct TimeTool: Tool {
     /// Weekdays after the start day up to and including the end day; day 0 (1970-01-01) was a Thursday.
     private func weekdayCount(from a: Date, to b: Date, _ x: Env) -> Int {
         func upTo(_ c: Civil) -> Int {
-            let days = TimeCal.daysFromCivil(c.y, c.m, c.d) + 4   // Monday-based: 0 = Monday of week zero
+            let days = TimeCal.daysFromCivil(c.y, c.m, c.d) + 3   // Monday-based: 0 = Monday of week zero
             let n = days + 1
             return TimeCal.floorDiv(n, 7) * 5 + min(((n % 7) + 7) % 7, 5)
         }

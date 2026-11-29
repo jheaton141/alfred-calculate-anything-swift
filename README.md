@@ -75,7 +75,7 @@ Open the workflow's configuration panel in Alfred. The same names work as enviro
 | `base_pixels` | `16` | Pixels per em/rem. |
 | `vat_percentage` | `16` | Default VAT rate. |
 | `timezone` | none | Zone for time answers, for example `Europe/Stockholm`. An unknown value adds a warning row to time answers and the system zone is used. |
-| `time_format` | `j F, Y, g:i:s a` | Date format for time answers. |
+| `time_format` | empty (language default, `F jS, Y, g:i:s a` in English) | Date format for time answers. |
 
 ## Languages
 

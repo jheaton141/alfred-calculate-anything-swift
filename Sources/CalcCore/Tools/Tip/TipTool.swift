@@ -84,8 +84,9 @@ public struct TipTool: Tool {
     /// A short note when the rounded shares do not add up to the rounded total.
     static func roundingNote(_ each: Double, _ total: Double, _ people: Int, _ s: Settings) -> String {
         let scale = pow(10, Double(s.decimals))
-        let shares = (each * scale).rounded() / scale * Double(people)
-        guard abs(shares - (total * scale).rounded() / scale) > 0.5 / scale else { return "" }
+        func shown(_ value: Double) -> Double { Double(NumberFormat.plain(value, decimals: s.decimals)) ?? value }
+        let shares = shown(each) * Double(people)
+        guard abs(shares - shown(total)) > 0.5 / scale else { return "" }
         return "; shares add up to \(ToolSupport.fmt(shares, s))"
     }
 }

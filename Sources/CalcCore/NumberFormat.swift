@@ -54,7 +54,7 @@ public enum NumberFormat {
     private static func normalizedDigits(_ t: String, settings: Settings) -> String? {
         guard !t.isEmpty, t.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == "." || $0 == ",") }) else { return nil }
         func isGrouped(_ parts: [Substring]) -> Bool {
-            guard let first = parts.first, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }), let last = parts.last, parts.count > 1 else { return false }
+            guard let first = parts.first, first.first != "0", parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }), let last = parts.last, parts.count > 1 else { return false }
             let western = (1...3).contains(first.count) && parts.dropFirst().allSatisfy { $0.count == 3 }
             // Indian grouping: 1-2 leading digits, then pairs, then a final group of three.
             let indian = parts.count > 2 && (1...2).contains(first.count) && last.count == 3 && parts.dropFirst().dropLast().allSatisfy { $0.count == 2 }

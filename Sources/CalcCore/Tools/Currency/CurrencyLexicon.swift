@@ -8,12 +8,7 @@ struct CurrencyUnit: Equatable {
 
 /// Coin symbols the crypto tool claims.
 public enum CryptoSymbols {
-    public static let known: Set<String> = [
-        "BTC", "ETH", "USDT", "BNB", "SOL", "XRP", "USDC", "ADA", "DOGE", "TRX",
-        "TON", "AVAX", "SHIB", "DOT", "LINK", "BCH", "LTC", "MATIC", "POL", "NEAR",
-        "UNI", "ICP", "APT", "XLM", "ATOM", "XMR", "ETC", "FIL", "HBAR", "ARB",
-        "VET", "MKR", "AAVE", "ALGO", "GRT", "INJ", "SUI", "DAI", "OP", "STX",
-    ]
+    public static let known: Set<String> = Set(CoinMap.ids.keys)
 }
 
 /// Currency codes, symbols and spoken names recognised in queries.

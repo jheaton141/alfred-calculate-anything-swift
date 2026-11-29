@@ -28,7 +28,7 @@ final class MathSciTests: XCTestCase {
         XCTAssertEqual(title("1 / 10^8"), "0.00000001")
         let item = run("6.02e23 * 2")?.first
         XCTAssertEqual(item?.arg, "1.204e+24")
-        XCTAssertTrue(item?.mods?.cmd?.arg.hasPrefix("12039999") == true || item?.mods?.cmd?.arg.hasPrefix("1204") == true)
+        XCTAssertEqual(item?.mods?.cmd?.arg, "1.204e+24")
         XCTAssertEqual(run("1 / 10^10")?.first?.mods?.cmd?.arg, "1e-10")
     }
 

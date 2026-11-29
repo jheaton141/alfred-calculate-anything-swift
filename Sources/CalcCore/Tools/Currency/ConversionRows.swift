@@ -56,7 +56,10 @@ enum ConversionRows {
     /// Targets for a query with none: the configured base currencies other than the source.
     static func defaultTargets(excluding code: String, settings: Settings) -> [CurrencyUnit] {
         let list = settings.baseCurrency.split(whereSeparator: { ", ;".contains($0) }).map { $0.uppercased() }
-        var codes = list.filter { $0 != code && CurrencyLexicon.fiatCodes.contains($0) }
+        var codes: [String] = []
+        for entry in list where entry != code && CurrencyLexicon.fiatCodes.contains(entry) && !codes.contains(entry) {
+            codes.append(entry)
+        }
         let configured = list.contains { CurrencyLexicon.fiatCodes.contains($0) }
         if codes.isEmpty && !configured { codes = [code == "USD" ? "EUR" : "USD"] }
         else if codes.isEmpty && code != "USD" { codes = ["USD"] }

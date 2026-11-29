@@ -233,7 +233,7 @@ enum UnitsTable {
         "t": ["kg", "lb"], "ust": ["kg", "lb"], "mg": ["g", "ozmass"],
         "l": ["gal", "floz", "ml"], "ml": ["floz", "tsp"], "gal": ["l", "ml"], "qt": ["l", "ml"], "pt": ["ml", "l"],
         "cup": ["ml", "floz", "tbsp"], "floz": ["ml", "tbsp"], "tbsp": ["ml", "tsp"], "tsp": ["ml"],
-        "c": ["f", "k"], "f": ["c", "k"], 
+        "c": ["f", "k"], "f": ["c", "k"], "k": ["c", "f"],
         "kph": ["mph", "mps"], "mph": ["kph", "mps"], "mps": ["kph", "mph"], "knot": ["kph", "mph"], "fps": ["mps", "kph"],
         "sqm": ["sqft", "sqyd"], "sqft": ["sqm", "sqin"], "sqkm": ["sqmi", "acre"], "sqmi": ["sqkm", "acre"],
         "acre": ["hectare", "sqm", "sqft"], "hectare": ["acre", "sqm"], "sqcm": ["sqin"], "sqin": ["sqcm"],

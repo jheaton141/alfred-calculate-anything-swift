@@ -6375,9 +6375,9 @@ Source and docs: see the repository README.</string>
 			<key>config</key>
 			<dict>
 				<key>default</key>
-				<string>j F, Y, g:i:s a</string>
+				<string></string>
 				<key>placeholder</key>
-				<string>j F, Y, g:i:s a</string>
+				<string>F jS, Y, g:i:s a</string>
 				<key>required</key>
 				<false/>
 				<key>trim</key>

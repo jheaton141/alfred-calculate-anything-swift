@@ -53,6 +53,6 @@ public struct DataStorageTool: Tool {
         guard value.isFinite else { return [ScaleFormat.invalid(context.strings)] }
         var st = context.settings; st.decimals = max(st.decimals, 8)
         let shown = ScaleFormat.show(value, st)
-        return [.value(title: "\(shown) \(to.label)", copy: shown, raw: ScaleFormat.raw(value), withUnit: "\(shown) \(to.label)", strings: context.strings)]
+        return [.value(title: "\(shown) \(to.label)", copy: shown, raw: ScaleFormat.raw(value, decimals: st.decimals), withUnit: "\(shown) \(to.label)", strings: context.strings)]
     }
 }

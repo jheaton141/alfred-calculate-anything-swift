@@ -22,6 +22,9 @@ public struct RadixTool: Tool {
               let target = Self.bases[m[3]] else { return nil }
         var token = m[1]
         if token.hasPrefix("+") { token.removeFirst() }
+        if token.hasPrefix("-"), Self.bases.values.contains(where: { !$0.prefix.isEmpty && token.dropFirst().hasPrefix($0.prefix) }) {
+            return [.error(ToolSupport.tr(context.strings, "error_radix_invalid", "Enter a whole number from 0 to 18446744073709551615"))]
+        }
         // A base word may come before or after the number, not both.
         if !m[0].isEmpty && !m[2].isEmpty { return nil }
         let word = (m[0].isEmpty ? m[2] : m[0]), wordBase = Self.bases[word]

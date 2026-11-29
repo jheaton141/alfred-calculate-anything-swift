@@ -6,8 +6,9 @@ fileprivate final class FakeHTTP: HTTPFetching {
     private let lock = NSLock()
     private var log: [String] = []
     var calls: [String] { lock.lock(); defer { lock.unlock() }; return log }
+    private func record(_ url: URL) { lock.lock(); log.append(url.absoluteString); lock.unlock() }
     func get(_ url: URL) async throws -> Data {
-        lock.lock(); log.append(url.absoluteString); lock.unlock()
+        record(url)
         for (prefix, data) in routes where url.absoluteString.hasPrefix(prefix) { return data }
         throw URLError(.notConnectedToInternet)
     }

@@ -11,6 +11,6 @@ enum CoinMap {
         "UNI": "uniswap", "ETC": "ethereum-classic", "FIL": "filecoin", "NEAR": "near", "APT": "aptos",
         "ARB": "arbitrum", "OP": "optimism", "ALGO": "algorand", "VET": "vechain", "AAVE": "aave",
         "HBAR": "hedera-hashgraph", "ICP": "internet-computer", "INJ": "injective-protocol", "DAI": "dai",
-        "SUI": "sui", "PEPE": "pepe", "KAS": "kaspa",
+        "SUI": "sui", "PEPE": "pepe", "KAS": "kaspa", "MKR": "maker", "GRT": "the-graph", "STX": "blockstack",
     ]
 }

@@ -20,7 +20,7 @@ public struct ColorTool: Tool {
         }
         // "<colour> [to|in|as|=] <space>"
         let words = Self.targetWords.joined(separator: "|")
-        guard let g = ToolSupport.match("(.+?)\\s+(\(words))", in: q) else { return nil }
+        guard let g = ToolSupport.match("(.+?)(?:\\s+|\\s*=\\s*)(\(words))", in: q) else { return nil }
         var src = g[0]
         for sep in [" to", " in", " as", " ="] where src.hasSuffix(sep) { src.removeLast(sep.count) }
         if src.hasSuffix("=") { src.removeLast() }
@@ -57,9 +57,10 @@ public struct ColorTool: Tool {
     // MARK: lighten / darken
 
     private func shift(_ q: String, _ ctx: Context) -> [AlfredItem]? {
-        guard let g = ToolSupport.match("(lighten|darken)\\s+(.+?)(?:\\s+by)?(?:\\s+(\\d+(?:\\.\\d+)?)\\s*%?)?", in: q),
+        guard let g = ToolSupport.match("(lighten|darken)\\s+(.+?)(?:\\s+by)?(?:\\s+(\\d+(?:[.,]\\d+)?)\\s*%?)?", in: q),
               let c = ColorMath.parse(g[1], allowBareHex: false) else { return nil }
-        let amount = g[2].isEmpty ? 10 : (Double(g[2]) ?? 10)
+        let typed = g[2].replacingOccurrences(of: ",", with: ".")
+        let amount = g[2].isEmpty ? 10 : (Double(typed) ?? 10)
         let shown = min(amount, 100)
         let (h, s, l) = ColorMath.toHSL(c)
         let nl = min(max(l + (g[0].lowercased() == "lighten" ? amount : -amount) / 100, 0), 1)

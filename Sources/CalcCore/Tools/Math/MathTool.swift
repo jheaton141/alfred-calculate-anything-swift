@@ -21,7 +21,7 @@ public struct MathTool: Tool {
         guard value.isFinite else { return [.error(ToolSupport.tr(context.strings, "error_math_domain", "Invalid input"))] }
         let sci = ToolSupport.usesScientific(value, context.settings)
         let shown = sci ? ToolSupport.scientific(value) : ToolSupport.fmt(value, context.settings)
-        let raw = sci && abs(value) < 1 ? ToolSupport.scientific(value, digits: 15) : ToolSupport.raw(value)
+        let raw = ToolSupport.rawValue(value, context.settings)
         return [.value(title: shown, copy: shown, raw: raw, strings: context.strings)]
     }
 }
@@ -72,16 +72,41 @@ struct MathParser {
         while i < chars.count, chars[i].isWhitespace { i += 1 }
         guard i < chars.count else { return true }
         let n = chars[i]
+        if n == "+" || n == "-" {
+            // "20 % -5" (space before the %, sign glued to the operand) is modulo; "20% + 100" is a percent
+            let spacedBefore = pos > 0 && chars[pos - 1].isWhitespace
+            let signAttached = i + 1 < chars.count && !chars[i + 1].isWhitespace
+            return !(spacedBefore && signAttached)
+        }
         return !(n.isNumber || n == "." || n == "," || n == "(" || n == "π" || n.isLetter)
+    }
+
+    /// True when the leading "N%" at `pos` is followed by a binary operator: "20% + 100" means 0.2 + 100.
+    private func percentThenOperator() -> Bool {
+        guard percentFollows() else { return false }
+        var i = pos + 1
+        while i < chars.count, chars[i].isWhitespace { i += 1 }
+        return i < chars.count && "+-*/×÷)".contains(chars[i])
+    }
+
+    /// Applies a postfix "%" to the first factor: N percent of `base` after + or -, else N / 100 before an operator.
+    @inline(never)
+    private mutating func percentSuffix(_ value: Double, base: Double?) -> Double {
+        guard peek() == "%" else { return value }
+        if let base, percentFollows() {
+            pos += 1; sawOperation = true
+            return value / 100 * base
+        }
+        if base == nil, percentThenOperator() {
+            pos += 1; sawOperation = true
+            return value / 100
+        }
+        return value
     }
 
     /// A product/quotient chain; with `percentOf` set (right of + or -), a leading "N%" means N percent of that base.
     private mutating func term(percentOf base: Double? = nil) throws -> Double {
-        var v = try unary()
-        if let base, peek() == "%", percentFollows() {
-            pos += 1; sawOperation = true
-            v = v / 100 * base
-        }
+        var v = percentSuffix(try unary(), base: base)
         while let c = peek(), "*/%×÷".contains(c) {
             if c == "*", pos + 1 < chars.count, chars[pos + 1] == "*" { break }
             pos += 1; sawOperation = true

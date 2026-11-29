@@ -49,6 +49,7 @@ public struct UnitsTool: Tool {
         // "10k", "5m", "2b", "3t" with no space are number suffixes, not units
         let spaced = query.range(of: #"[0-9.,]\s+\S"#, options: .regularExpression) != nil
         if !spaced, unitText.count == 1, "kmbt".contains(unitText.lowercased()) { return nil }
+        if unitText.lowercased() == "k" { return nil }   // a bare "k" stays a number suffix, "kelvin" converts
         // an ambiguous word (oz: weight or fluid) shows each reading's best match and says which is which
         let ambiguous = found.count > 1
         var items: [AlfredItem] = []
@@ -122,7 +123,9 @@ public struct UnitsTool: Tool {
         if rest.isEmpty {
             // no target: show the total in the largest unit given and in the base unit
             let base = UnitsTable.all.first { $0.dim == smallest.dim && $0.factor == 1 }?.id
-            return "\(text) \(smallest.id) to " + [parts[0].1.id, base].compactMap { $0 }.filter { $0 != smallest.id }.joined(separator: ", ")
+            var targets: [String] = []
+            for id in [parts[0].1.id, base].compactMap({ $0 }) where id != smallest.id && !targets.contains(id) { targets.append(id) }
+            return "\(text) \(smallest.id) to " + targets.joined(separator: ", ")
         }
         return "\(text) \(smallest.id) \(rest)"
     }

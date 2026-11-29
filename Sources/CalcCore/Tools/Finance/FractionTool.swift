@@ -72,7 +72,9 @@ public struct FractionTool: Tool {
             let v = f.value
             items.append(item(ToolSupport.show(v, s), ToolSupport.tr(str, "frac_decimal", "Decimal"), copy: ToolSupport.show(v, s), raw: ToolSupport.rawValue(v, s)))
         }
-        if decimalInput, toks.count == 1, case .dec = toks[0], let a = approximate(f.value, maxDen: 1_000), a != f, a.d != 1 {
+        let signed = toks.count == 2 && toks[0] == .op("-")
+        let lone = signed ? toks[1] : toks.first
+        if decimalInput, toks.count == (signed ? 2 : 1), case .dec? = lone, let a = approximate(f.value, maxDen: 1_000), a != f, a.d != 1 {
             items.append(item("≈ " + a.text, ToolSupport.tr(str, "frac_approx", "Closest simple fraction"), copy: a.text, raw: a.text))
         }
         return items

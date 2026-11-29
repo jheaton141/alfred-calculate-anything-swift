@@ -14,12 +14,21 @@ enum ToolSupport {
         let ns = query as NSString
         for m in re.matches(in: query, range: NSRange(location: 0, length: ns.length)).reversed() {
             guard let v = NumberFormat.parse(ns.substring(with: m.range(at: 1)), settings: settings) else { continue }
+            if countTargetFollows(ns.substring(from: m.range.location + m.range.length)) { continue }
             let word = ns.substring(with: m.range(at: 2)).lowercased()
-            var text = NumberFormat.plain(v * (word.hasPrefix("c") ? 1e7 : 1e5), decimals: 10)
+            let scaled = v * (word.hasPrefix("c") ? 1e7 : 1e5)
+            guard scaled.isFinite else { continue }
+            var text = NumberFormat.plain(scaled, decimals: 10)
             if settings.decimalSeparator != "." { text = text.replacingOccurrences(of: ".", with: String(settings.decimalSeparator)) }
             out = (out as NSString).replacingCharacters(in: m.range, with: text)
         }
         return out
+    }
+
+    /// True when the text after a multiplier word is "to <count unit>" ("10 lakh to crore"): a unit conversion, not a plain number.
+    private static func countTargetFollows(_ tail: String) -> Bool {
+        guard let g = match(#"\s*(?:to|in|as|=)\s*(\p{L}+)(?:\s.*)?"#, in: tail) else { return false }
+        return UnitsTable.candidates(g[0]).contains { $0.dim == .count }
     }
 
     /// Lowercases, trims and collapses whitespace.
