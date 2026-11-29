@@ -215,4 +215,40 @@ final class ReviewFixTests: XCTestCase {
         let result = await titles("-sqrt(16)")
         XCTAssertEqual(result.first, "-4")
     }
+
+    func testPercentOnRightOfMultiplication() async {
+        let product = await titles("3 * 20%")
+        XCTAssertEqual(product.first, "0.6")
+        let chain = await titles("100 * 10% + 1")
+        XCTAssertEqual(chain.first, "11")
+        let modulo = await titles("10 * 5 % 3")
+        XCTAssertEqual(modulo.first, "2")
+    }
+
+    func testTinyCryptoAmountKeepsPrecision() async {
+        let result = await titles("1 pepe to usd")
+        XCTAssertNotEqual(result.first, "0 USD", "\(result)")
+    }
+
+    func testVatGluedSignRate() async {
+        let result = await titles("vat 100 -21%")
+        XCTAssertEqual(result.count, 3, "\(result)")
+        XCTAssertTrue(result.last?.contains("82.64") == true, "\(result)")
+    }
+
+    func testUnitErrorIsLocalised() async {
+        var settings = Settings()
+        settings.language = "es_ES"
+        let result = await items("10 kg to m", settings, language: "es_ES")
+        XCTAssertTrue(result.first?.title.contains("no se puede") == true, "\(result.map(\.title))")
+    }
+
+    func testUntilTodayWithoutYearDoesNotRollOver() async {
+        let today = TimeCal.civil(fixedNow, TimeZone.current)
+        let text = String(format: "%04d-%02d-%02d", today.y, today.m, today.d)
+        let result = await titles("days until \(text)")
+        XCTAssertFalse(result.first?.contains("365") == true, "\(result)")
+        let implicit = await titles("days until \(today.d) \(["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][today.m - 1])")
+        XCTAssertNotEqual(implicit.first, "365 days", "\(implicit)")
+    }
 }

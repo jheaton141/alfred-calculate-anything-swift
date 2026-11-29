@@ -110,7 +110,8 @@ struct MathParser {
         while let c = peek(), "*/%×÷".contains(c) {
             if c == "*", pos + 1 < chars.count, chars[pos + 1] == "*" { break }
             pos += 1; sawOperation = true
-            let r = try unary()
+            var r = try unary()
+            if "*/×÷".contains(c), peek() == "%", percentFollows() { pos += 1; r /= 100 }
             switch c {
             case "*", "×": v *= r
             case "/", "÷":

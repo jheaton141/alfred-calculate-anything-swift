@@ -188,8 +188,14 @@ public struct TimeTool: Tool {
         guard let g = ToolSupport.match(#"(weeks?|days?|hours?|minutes?|seconds?)\s+(until|till|since)\s+(.+)"#, in: q),
               var target = x.parser.parse(g[2], explicit: true) else { return nil }
         let until = g[1] != "since"
-        if target.yearImplicit, let shifted = TimeCal.add(.year, until ? (target.date < x.now ? 1 : 0) : (target.date > x.now ? -1 : 0), to: target.date, in: x.zone) {
-            target.date = shifted
+        if target.yearImplicit {
+            // a date without a time is "past" only once its whole day has gone
+            let dayOf: (Date) -> Int = { let c = TimeCal.civil($0, x.zone); return TimeCal.daysFromCivil(c.y, c.m, c.d) }
+            let before = target.hasTime ? target.date < x.now : dayOf(target.date) < dayOf(x.now)
+            let after = target.hasTime ? target.date > x.now : dayOf(target.date) > dayOf(x.now)
+            if let shifted = TimeCal.add(.year, until ? (before ? 1 : 0) : (after ? -1 : 0), to: target.date, in: x.zone) {
+                target.date = shifted
+            }
         }
         let diff = target.date.timeIntervalSince(x.now)
         let hours = Int(abs(diff) / 3600)

@@ -29,8 +29,8 @@ enum ConversionRows {
             if multiple && to.code == from.code { continue }
             guard let out = convert(amount, from: from, to: to, fiat: fiat, crypto: crypto),
                   let one = convert(1, from: from, to: to, fiat: fiat, crypto: crypto) else { continue }
-            var display = s
-            display.decimals = to.isCrypto && abs(out) < 1 ? max(s.decimals, 8) : s.decimals
+            var display = ToolSupport.displaySettings([out], s)
+            if to.isCrypto && abs(out) < 1 { display.decimals = max(display.decimals, 8) }
             let shown = NumberFormat.display(out, settings: display)
             var rateSettings = s
             rateSettings.decimals = abs(one) >= 100 ? max(s.decimals, 2) : abs(one) >= 1 ? max(s.decimals, 4) : max(s.decimals, 8)

@@ -21,7 +21,7 @@ public struct VatTool: Tool {
             let rest = String(q.dropFirst(4))
             let pattern = "\(n)(?:\\s*(?:\\+|-|plus|minus|with|without|incl\\.?|excl\\.?|inc|exc|ex)?\\s*(?:of\\s+)?(?:vat)?)?"
             if let g = ToolSupport.match(pattern, in: rest) { amountText = g[0] }
-            else if let g = ToolSupport.match("\(n)\\s*(?:\\+|-|plus|minus|with|without|incl\\.?|excl\\.?|inc|exc|ex)?\\s*\(rate)", in: rest), !g[1].isEmpty {
+            else if let g = ToolSupport.match("\(n)(?:\\s*(?:\\+|-|plus|minus|with|without|incl\\.?|excl\\.?|inc|exc|ex)\\s*|\\s+)(?:(?:at|@|rate|rate of)\\s*)?(\(ToolSupport.number))\\s*%?", in: rest), !g[1].isEmpty {
                 amountText = g[0]; rateText = g[1]
             } else { return nil }
         } else if let g = ToolSupport.match("\(n)\\s*(\\+|plus|with|incl\\.?|inc)\\s*vat\(rate)", in: q) {

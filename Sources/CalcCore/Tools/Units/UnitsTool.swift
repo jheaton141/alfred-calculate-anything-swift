@@ -34,7 +34,7 @@ public struct UnitsTool: Tool {
         var items: [AlfredItem] = []
         for target in targets {
             guard let pair = Self.pick(from: from, to: target) else {
-                items.append(.error(String(format: "Error, you can not convert from %@ to %@", from[0].symbol, target[0].symbol)))
+                items.append(.error(String(format: ToolSupport.tr(context.strings, "error_unit_convert", "Error, you can not convert from %@ to %@"), from[0].symbol, target[0].symbol)))
                 continue
             }
             items += Self.rows(amount: amount, from: pair.0, to: pair.1, context: context)
